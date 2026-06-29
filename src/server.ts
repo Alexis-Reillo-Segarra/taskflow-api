@@ -3,6 +3,7 @@ import { store } from "./store.js";
 import { hashPassword, newId } from "./auth.js";
 import { isValidEmail, isValidPassword } from "./validation.js";
 import { createTask, listTasks } from "./tasks.js";
+import { fail } from "./http.js";
 
 export function createServer() {
   const app = express();
@@ -11,10 +12,10 @@ export function createServer() {
   app.post("/users", (req: Request, res: Response) => {
     const { email, password } = req.body ?? {};
     if (!isValidEmail(email) || !isValidPassword(password)) {
-      return res.status(400).json({ error: "Email o contraseña inválidos" });
+      return fail(res, 400, "Email o contraseña inválidos");
     }
     if (store.getUserByEmail(email)) {
-      return res.status(409).json({ error: "El usuario ya existe" });
+      return fail(res, 409, "El usuario ya existe");
     }
     const user = {
       id: newId(),
@@ -29,7 +30,7 @@ export function createServer() {
   app.post("/tasks", (req: Request, res: Response) => {
     const { ownerId, title, description } = req.body ?? {};
     if (!store.getUser(ownerId)) {
-      return res.status(404).json({ error: "Usuario no encontrado" });
+      return fail(res, 404, "Usuario no encontrado");
     }
     const task = createTask(ownerId, title ?? "", description ?? "");
     return res.status(201).json(task);
