@@ -2,7 +2,8 @@ import express, { type Request, type Response } from "express";
 import { store } from "./store.js";
 import { hashPassword, newId } from "./auth.js";
 import { isValidEmail, isValidPassword } from "./validation.js";
-import { createTask, listTasks } from "./tasks.js";
+import { createTask, listTasks, setStatus } from "./tasks.js";
+import type { TaskStatus } from "./types.js";
 
 export function createServer() {
   const app = express();
@@ -38,6 +39,16 @@ export function createServer() {
   app.get("/tasks", (req: Request, res: Response) => {
     const ownerId = String(req.query.ownerId ?? "");
     return res.json(listTasks(ownerId));
+  });
+
+  app.patch("/tasks/:id/status", (req: Request, res: Response) => {
+    // Actualiza el estado de la tarea indicada.
+    const status = (req.body ?? {}).status as TaskStatus;
+    const task = setStatus(req.params.id, status);
+    if (!task) {
+      return res.status(404).json({ error: "Tarea no encontrada" });
+    }
+    return res.json(task);
   });
 
   return app;
