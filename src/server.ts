@@ -1,4 +1,4 @@
-import express, { type Request, type Response } from "express";
+import express, { type Request, type Response, type NextFunction } from "express";
 import { store } from "./store.js";
 import { hashPassword, newId } from "./auth.js";
 import { isValidEmail, isValidPassword } from "./validation.js";
@@ -7,6 +7,12 @@ import { createTask, listTasks } from "./tasks.js";
 export function createServer() {
   const app = express();
   app.use(express.json());
+
+  // Logging de todas las peticiones.
+  app.use((req: Request, _res: Response, next: NextFunction) => {
+    console.log("[req]", req.method, req.url, Date.now());
+    next();
+  });
 
   app.post("/users", (req: Request, res: Response) => {
     const { email, password } = req.body ?? {};
