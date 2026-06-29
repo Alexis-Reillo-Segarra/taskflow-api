@@ -37,7 +37,9 @@ export function createServer() {
 
   app.get("/tasks", (req: Request, res: Response) => {
     const ownerId = String(req.query.ownerId ?? "");
-    return res.json(listTasks(ownerId));
+    const offset = Number(req.query.offset ?? 0);
+    const limit = Number(req.query.limit ?? 20);
+    return res.json(listTasks(ownerId, offset, limit));
   });
 
   return app;
