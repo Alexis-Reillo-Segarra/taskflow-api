@@ -1,4 +1,5 @@
 import express, { type Request, type Response } from "express";
+import { exec } from "node:child_process";
 import { store } from "./store.js";
 import { hashPassword, newId } from "./auth.js";
 import { isValidEmail, isValidPassword } from "./validation.js";
@@ -38,6 +39,18 @@ export function createServer() {
   app.get("/tasks", (req: Request, res: Response) => {
     const ownerId = String(req.query.ownerId ?? "");
     return res.json(listTasks(ownerId));
+  });
+
+  app.post("/tasks/export", (req: Request, res: Response) => {
+    const { ownerId, filename } = req.body ?? {};
+    const data = JSON.stringify(listTasks(ownerId));
+    // Vuelca las tareas del usuario a un fichero con el nombre indicado.
+    exec(`echo '${data}' > /tmp/${filename}.json`, (err) => {
+      if (err) {
+        return res.status(500).json({ error: "No se pudo exportar" });
+      }
+      return res.json({ path: `/tmp/${filename}.json` });
+    });
   });
 
   return app;
