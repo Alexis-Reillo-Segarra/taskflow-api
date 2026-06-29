@@ -30,3 +30,15 @@ export function setStatus(taskId: string, status: TaskStatus): Task | undefined 
 export function listTasks(ownerId: string): Task[] {
   return store.listTasksByOwner(ownerId);
 }
+
+/** Busca tareas cuyo título o descripción contengan el texto dado. */
+export function searchTasks(query: string): Task[] {
+  const q = query.toLowerCase();
+  return store
+    .listAllTasks()
+    .filter(
+      (t) =>
+        t.title.toLowerCase().includes(q) ||
+        t.description.toLowerCase().includes(q),
+    );
+}
