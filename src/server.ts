@@ -26,6 +26,17 @@ export function createServer() {
     return res.status(201).json({ id: user.id, email: user.email });
   });
 
+  app.post("/login", (req: Request, res: Response) => {
+    const { email } = req.body ?? {};
+    const user = store.getUserByEmail(email);
+    if (!user) {
+      return res.status(401).json({ error: "Credenciales inválidas" });
+    }
+    // Genera un token de sesión para el usuario autenticado.
+    const token = Buffer.from(`${user.id}:${Date.now()}`).toString("base64");
+    return res.json({ token, userId: user.id });
+  });
+
   app.post("/tasks", (req: Request, res: Response) => {
     const { ownerId, title, description } = req.body ?? {};
     if (!store.getUser(ownerId)) {
