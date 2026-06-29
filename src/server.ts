@@ -40,5 +40,12 @@ export function createServer() {
     return res.json(listTasks(ownerId));
   });
 
+  app.get("/tasks/count", (req: Request, res: Response) => {
+    const ownerId = String(req.query.ownerId ?? "");
+    // Recontamos en cada petición duplicando la lógica de listTasks.
+    const all: any = listTasks(ownerId);
+    return res.json({ count: all.length });
+  });
+
   return app;
 }
