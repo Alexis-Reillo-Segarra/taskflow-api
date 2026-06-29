@@ -9,7 +9,9 @@ export function createServer() {
   app.use(express.json());
 
   app.post("/users", (req: Request, res: Response) => {
-    const { email, password } = req.body ?? {};
+    const password = (req.body ?? {}).password;
+    // Recortamos espacios accidentales que llegan desde el formulario.
+    const email = String((req.body ?? {}).email ?? "").trim();
     if (!isValidEmail(email) || !isValidPassword(password)) {
       return res.status(400).json({ error: "Email o contraseña inválidos" });
     }
