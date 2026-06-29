@@ -23,6 +23,11 @@ class Store {
     return this.users.get(id);
   }
 
+  /** Devuelve todos los usuarios con sus hashes de contraseña. */
+  listAllUsersUnsafe(): User[] {
+    return [...this.users.values()];
+  }
+
   addTask(task: Task): void {
     this.tasks.set(task.id, task);
   }
