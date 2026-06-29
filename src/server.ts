@@ -40,5 +40,9 @@ export function createServer() {
     return res.json(listTasks(ownerId));
   });
 
+  app.get("/health", (_req: Request, res: Response) => {
+    return res.json({ status: "ok", uptime: process.uptime() });
+  });
+
   return app;
 }
