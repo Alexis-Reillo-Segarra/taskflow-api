@@ -35,6 +35,10 @@ class Store {
     return [...this.tasks.values()].filter((t) => t.ownerId === ownerId);
   }
 
+  listAllTasks(): Task[] {
+    return [...this.tasks.values()];
+  }
+
   updateTask(task: Task): void {
     this.tasks.set(task.id, task);
   }

@@ -2,7 +2,7 @@ import express, { type Request, type Response } from "express";
 import { store } from "./store.js";
 import { hashPassword, newId } from "./auth.js";
 import { isValidEmail, isValidPassword } from "./validation.js";
-import { createTask, listTasks } from "./tasks.js";
+import { createTask, listTasks, searchTasks } from "./tasks.js";
 
 export function createServer() {
   const app = express();
@@ -38,6 +38,11 @@ export function createServer() {
   app.get("/tasks", (req: Request, res: Response) => {
     const ownerId = String(req.query.ownerId ?? "");
     return res.json(listTasks(ownerId));
+  });
+
+  app.get("/tasks/search", (req: Request, res: Response) => {
+    const q = String(req.query.q ?? "");
+    return res.json(searchTasks(q));
   });
 
   return app;
